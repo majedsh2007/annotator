@@ -1,0 +1,107 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#3b4048;color:#eee}
+#bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;flex-direction:column;gap:6px;padding:6px 10px;background:#1f2329;border-bottom:1px solid #000}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.row + .row{padding-top:6px;border-top:1px solid #2f353d}
+.grp{display:flex;align-items:center;gap:4px;padding-inline-end:10px;border-inline-end:1px solid #3a3f47}
+.grp:last-child{border:0}
+button,select{font:inherit;font-size:14px;background:#2d333b;color:#eee;border:1px solid #444c56;border-radius:6px;padding:5px 9px;cursor:pointer}
+button:hover,select:hover{background:#3a424d}
+button.active{background:#2f81f7;border-color:#2f81f7;color:#fff}
+button.laser.active{background:#e5342b;border-color:#e5342b}
+.tools .tool{font-size:17px;padding:4px 11px}
+.shapes .tool{min-width:34px;font-size:17px;padding:3px 8px}
+.chk,.rng{font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer}
+#swatches{display:flex;gap:4px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid #555;cursor:pointer;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px #2f81f7}
+#colorPick{width:30px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+#zoomLbl{min-width:44px;text-align:center;font-size:13px}
+#scroller{position:fixed;inset:0;overflow:auto;padding:calc(var(--barH,100px) + 14px) 20px 24px;touch-action:none}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:min-content}
+.page{position:relative;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5);flex:none}
+.page canvas{position:absolute;top:0;left:0;width:100%;height:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.ink{touch-action:none;cursor:crosshair}
+body[data-tool=hand] .ink{pointer-events:none}
+body[data-tool=hand] #scroller{cursor:grab}
+#laser{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
+#empty{text-align:center;margin-top:12vh}
+#empty h1{font-size:42px;margin:0 0 8px}
+#empty p{color:#aab}
+#empty button{font-size:18px;padding:10px 22px;margin-top:10px}
+#credit{margin-inline-start:auto;font-size:11.5px;color:#9aa4b2;background:#2d333b;border:1px solid #3a3f47;border-radius:6px;padding:3px 8px;white-space:nowrap}
+#status{position:fixed;top:calc(var(--barH,100px) + 20px);left:50%;transform:translateX(-50%);background:#000c;padding:10px 20px;border-radius:8px;z-index:60}
+body.dragover #scroller{outline:4px dashed #2f81f7;outline-offset:-12px}
+body[data-palette=hl] .sw{width:28px;height:18px;border-radius:5px}
+html,body{touch-action:pan-x pan-y}
+/* خيارات الأداة الحالية: يظهر كل خيار مع الأدوات التي تستخدمه فقط */
+.opts{gap:10px;min-height:34px}
+.opt{display:none;align-items:center;gap:6px}
+.hint{font-size:12.5px;color:#9aa4b2}
+body[data-kind=hand] .o-hand{display:inline}
+body[data-kind=pen] .o-color,body[data-kind=hl] .o-color,body[data-kind=shape] .o-color{display:flex}
+body[data-kind=pen] .o-size,body[data-kind=hl] .o-size,body[data-kind=shape] .o-size,body[data-kind=eraser] .o-size{display:flex}
+body[data-kind=shape] .o-fill{display:flex}
+body[data-kind=eraser] .o-eraser{display:inline-block}
+body[data-kind=laser] .o-laser{display:inline-block}
+.util{margin-inline-start:auto;border:0;padding:0}
+
+/* الحاسبة */
+#calc{position:fixed;z-index:30;left:16px;top:calc(var(--barH,100px) + 16px);width:300px;background:#1f2329;border:1px solid #3a3f47;border-radius:12px;box-shadow:0 10px 30px #0009;direction:ltr;-webkit-user-select:none;user-select:none}
+#calc[hidden]{display:none}
+#calcHead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;cursor:move;touch-action:none;color:#cfd6df;font-size:13px;border-bottom:1px solid #2f353d;direction:rtl}
+.calc-ctl{display:flex;gap:4px}
+.calc-ctl button{padding:2px 8px;font-size:12px}
+#calcHist{padding:6px 10px 0;min-height:18px;font-size:12px;color:#8b95a3;text-align:right}
+#calcHist div{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#calcHist div:hover{color:#cfd6df}
+#calcIn{display:block;width:calc(100% - 20px);box-sizing:border-box;margin:6px 10px 0;background:#14171b;color:#fff;border:1px solid #3a3f47;border-radius:8px;padding:8px 10px;font-size:19px;text-align:left;-webkit-user-select:text;user-select:text}
+#calcOut{min-height:30px;padding:2px 12px 0;text-align:right;font-size:14px;color:#8b95a3}
+#calcOut.final{font-size:24px;color:#fff;font-weight:600}
+#calcOut.err{color:#ff6b6b}
+.calc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 10px 10px}
+.calc-grid button{padding:9px 0;font-size:15px;min-width:0}
+.calc-grid .fn{font-size:13px;color:#9fc5ff}
+.calc-grid .op{color:#ffd479}
+.calc-grid .eq{background:#2563eb;color:#fff}
+.calc-grid .clr{color:#ff8a8a}
+.util{gap:14px}
+.pgnav{display:flex;align-items:center;gap:4px;direction:ltr;color:#9aa4b2;font-size:13px}
+#pageIn{width:58px;text-align:center;font-size:14px;padding:5px 4px;-moz-appearance:textfield;appearance:textfield}
+#pageIn::-webkit-outer-spin-button,#pageIn::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* الصور المصغّرة للصفحات */
+#thumbs{position:fixed;z-index:15;right:0;top:var(--barH,100px);bottom:0;width:128px;overflow-y:auto;background:#181b20;border-left:1px solid #000;padding:8px 0;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#thumbs[hidden]{display:none}
+body.thumbs-open #scroller{right:128px}
+.th{position:relative;width:96px;margin:0 auto 10px;padding:2px;border:2px solid transparent;border-radius:6px;cursor:pointer;box-sizing:content-box}
+.th canvas{display:block;-webkit-user-drag:none}
+.th canvas:first-child{background:#fff}
+.th .thi{position:absolute;left:4px;top:4px;pointer-events:none}
+.thn{text-align:center;font-size:12px;color:#9aa4b2;margin-top:3px}
+.th.cur{border-color:#2f81f7}
+.th.cur .thn{color:#fff}
+.th.has .thn::after{content:' ●';color:#ffb020;font-size:9px}
+
+/* قوائم منبثقة (الأشكال والإعدادات) */
+.pop-wrap{position:relative}
+.pop{position:absolute;top:100%;margin-top:8px;z-index:40;background:#1f2329;border:1px solid #3a3f47;border-radius:10px;padding:10px;box-shadow:0 10px 30px #0009}
+.pop[hidden]{display:none!important}
+.p-start{inset-inline-start:0}
+.p-end{inset-inline-end:0}
+#setPop{display:flex;flex-direction:column;gap:10px;width:280px}
+.setrow{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#9aa4b2}
+.pop .hint{font-size:12px;color:#8b95a3;line-height:1.5}
+.shapes-pop{display:grid;grid-template-columns:repeat(5,auto);gap:4px}
+#shapeMore{padding:3px 6px;font-size:12px}
+
+/* نسخة الويب: تحسينات الشاشات اللمسية */
+#bar{padding-top:max(6px,env(safe-area-inset-top))}
+@media (pointer:coarse){
+  #bar button,#bar select,#pageIn{min-height:40px}
+  .tools .tool{padding:6px 13px}
+  .shapes .tool{min-width:40px}
+  .sw{width:30px;height:30px}
+  body[data-palette=hl] .sw{width:34px;height:24px}
+  .calc-grid button{padding:12px 0}
+}

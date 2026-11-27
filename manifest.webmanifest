@@ -1,0 +1,27 @@
+{
+  "name": "قلم المعلّم – الشرح على ملفات PDF",
+  "short_name": "قلم المعلّم",
+  "description": "اكتب وارسم على ملفات PDF: قلم، ماركر، أشكال، ممحاة، ليزر وحاسبة. إعداد الأستاذ: ماجد شلالده",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f2329",
+  "theme_color": "#1f2329",
+  "icons": [
+    {
+      "src": "icons/192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

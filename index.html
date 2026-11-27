@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2329">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قلم المعلّم">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/48.png">
+<title>قلم المعلّم</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body data-tool="pen" data-kind="pen">
+<header id="bar">
+  <!-- الصف الأول: الملف ← التحرير ← العرض ← الإعدادات -->
+  <div class="row">
+    <div class="grp">
+      <button id="openBtn" title="فتح ملف PDF">📂 فتح</button>
+      <input type="file" id="fileInput" accept="application/pdf" hidden>
+      <button id="saveBtn" title="حفظ نسخة PDF تتضمن الشرح">💾 حفظ PDF</button>
+    </div>
+
+    <div class="grp">
+      <button id="undoBtn" title="تراجع (Ctrl+Z)">↶</button>
+      <button id="redoBtn" title="إعادة (Ctrl+Y)">↷</button>
+      <button id="clearBtn" title="مسح كل الكتابة في الصفحة الحالية">🗑️ مسح</button>
+    </div>
+
+    <div class="grp">
+      <button id="zoomOut" title="تصغير">−</button>
+      <span id="zoomLbl">120%</span>
+      <button id="zoomIn" title="تكبير">+</button>
+      <button id="fitBtn" title="ملاءمة العرض">↔</button>
+      <button id="fsBtn" title="ملء الشاشة للعرض">⛶</button>
+    </div>
+
+    <div class="grp pop-wrap">
+      <button id="setBtn" title="إعدادات الإدخال والخطوط">⚙️ إعدادات</button>
+      <div class="pop p-end" id="setPop" hidden>
+        <label class="chk" title="الكتابة بالقلم فقط؛ اللمس بالإصبع أو الكف يمرّر الصفحة ولا يكتب"><input type="checkbox" id="penOnly" checked> القلم فقط</label>
+        <div class="hint">عند تفعيله: الإصبع يمرّر ويكبّر والقلم يكتب. أزل العلامة إن أردت الكتابة بإصبعك.</div>
+        <label class="setrow">طريقة عرض الخطوط
+          <select id="fontMode" title="الدقيق مناسب للعربية؛ إن ظهرت الأحرف بشكل خاطئ جرّب الوضع الآخر">
+            <option value="paths">دقيق (مناسب للعربية)</option>
+            <option value="auto">عادي</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div id="credit">إعداد الأستاذ: ماجد شلالده — للتواصل واتس اب: 0599870176</div>
+  </div>
+
+  <!-- الصف الثاني: الأدوات والأشكال، خيارات الأداة المحددة، التنقل بين الصفحات -->
+  <div class="row">
+    <div class="grp tools">
+      <button class="tool" data-tool="hand" title="تحريك/تمرير (V)">✋</button>
+      <button class="tool active" data-tool="pen" title="قلم (P)">✏️</button>
+      <button class="tool" data-tool="hl" title="ماركر (H)">🖍️</button>
+      <button class="tool" data-tool="eraser" title="ممحاة (E)">🧽</button>
+      <button class="tool laser" data-tool="laser" title="قلم ليزر – يرسم خطاً مضيئاً يختفي بعد قليل ولا يُحفظ (L)">🔴 ليزر</button>
+    </div>
+
+    <div class="grp shapes pop-wrap">
+      <button class="tool" id="shapeBtn" data-tool="line" title="خط مستقيم">╱</button>
+      <button id="shapeMore" title="كل الأشكال">▾</button>
+      <div class="pop p-start shapes-pop" id="shapePop" hidden>
+        <button class="tool" data-tool="line" title="خط مستقيم">╱</button>
+        <button class="tool" data-tool="arrow" title="سهم">➜</button>
+        <button class="tool" data-tool="rect" title="مستطيل / مربع (Shift)">▭</button>
+        <button class="tool" data-tool="ellipse" title="بيضاوي / دائرة (Shift)">◯</button>
+        <button class="tool" data-tool="tri" title="مثلث">△</button>
+        <button class="tool" data-tool="rtri" title="مثلث قائم">◺</button>
+        <button class="tool" data-tool="diamond" title="معيّن">◇</button>
+        <button class="tool" data-tool="pent" title="خماسي">⬠</button>
+        <button class="tool" data-tool="hex" title="سداسي">⬡</button>
+        <button class="tool" data-tool="star" title="نجمة">★</button>
+      </div>
+    </div>
+
+    <!-- خيارات تظهر حسب الأداة المحددة -->
+    <div class="grp opts">
+      <span class="opt o-hand hint">اسحب لتحريك الصفحة، وبإصبعين للتكبير</span>
+      <div class="opt o-color">
+        <div id="swatches"></div>
+        <input type="color" id="colorPick" value="#e11d48" title="لون مخصص">
+      </div>
+      <label class="opt o-size rng" title="سماكة القلم">⬤<input type="range" id="size" min="1" max="20" value="3"></label>
+      <label class="opt o-fill chk" title="تعبئة الأشكال المغلقة"><input type="checkbox" id="fillChk"> تعبئة</label>
+      <select class="opt o-eraser" id="eraserMode" title="نوع الممحاة">
+        <option value="part">ممحاة: مسح جزئي</option>
+        <option value="object">ممحاة: حذف الخط كاملاً</option>
+      </select>
+      <select class="opt o-laser" id="laserColor" title="لون الليزر">
+        <option value="#ff1a1a">ليزر أحمر</option>
+        <option value="#22ff44">ليزر أخضر</option>
+        <option value="#3da5ff">ليزر أزرق</option>
+      </select>
+      <select class="opt o-laser" id="laserHold" title="المدة التي يبقى فيها خط الليزر ظاهراً بعد رفع القلم قبل أن يختفي">
+        <option value="500">الخط يبقى 0.5 ث</option>
+        <option value="1000">الخط يبقى 1 ث</option>
+        <option value="2000">الخط يبقى 2 ث</option>
+        <option value="3000" selected>الخط يبقى 3 ث</option>
+        <option value="5000">الخط يبقى 5 ث</option>
+        <option value="10000">الخط يبقى 10 ث</option>
+      </select>
+    </div>
+
+    <div class="grp util">
+      <div class="pgnav" title="الانتقال السريع لصفحة: اكتب الرقم ثم Enter (أو اضغط G)">
+        <button id="prevPg" title="الصفحة السابقة">◀</button>
+        <input id="pageIn" type="number" min="1" inputmode="numeric" placeholder="–">
+        <span id="pageTot">/ –</span>
+        <button id="nextPg" title="الصفحة التالية">▶</button>
+      </div>
+      <button id="thumbBtn" title="الصور المصغّرة للصفحات: اضغط على أي صفحة للانتقال إليها (F)">🗂️ الصفحات</button>
+      <button id="calcBtn" title="الحاسبة العلمية (C)">🧮 حاسبة</button>
+    </div>
+  </div>
+</header>
+
+<!-- الصور المصغّرة للصفحات -->
+<div id="thumbs" hidden></div>
+
+<!-- الحاسبة العلمية: نافذة عائمة يمكن سحبها -->
+<div id="calc" hidden>
+  <div id="calcHead">
+    <span>🧮 الحاسبة</span>
+    <span class="calc-ctl">
+      <button id="calcAngle" title="وحدة قياس الزوايا: درجات / راديان">DEG</button>
+      <button id="calcClose" title="إغلاق">✕</button>
+    </span>
+  </div>
+  <div id="calcHist"></div>
+  <input id="calcIn" type="text" dir="ltr" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0">
+  <div id="calcOut"></div>
+  <div id="calcGrid" class="calc-grid"></div>
+</div>
+
+<main id="scroller">
+  <div id="empty">
+    <h1>قلم المعلّم</h1>
+    <p>افتح ملف PDF أو اسحبه وأفلته هنا للبدء بالشرح</p>
+    <button id="openBtn2">📂 فتح ملف PDF</button>
+  </div>
+  <div id="pages"></div>
+</main>
+
+<canvas id="laser"></canvas>
+<div id="status" hidden></div>
+
+<script src="lib/pdf-lib.min.js"></script>
+<script type="module" src="viewer.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
