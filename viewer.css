@@ -95,6 +95,41 @@ body.thumbs-open #scroller{right:128px}
 .shapes-pop{display:grid;grid-template-columns:repeat(5,auto);gap:4px}
 #shapeMore{padding:3px 6px;font-size:12px}
 
+/* ===== التكيّف مع الأجهزة اللوحية والهواتف ===== */
+.sw{flex:0 0 auto}
+#credit2{display:none;font-size:12px;color:#9aa4b2;border-top:1px solid #2f353d;padding-top:8px;line-height:1.6}
+
+/* لوحي (وأي شاشة أضيق من 1200px): صفّان قابلان للتمرير أفقياً، والتنقل بين الصفحات في شريط سفلي */
+@media (max-width:1200px){
+  #bar{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .row::-webkit-scrollbar{display:none}
+  .grp{flex:0 0 auto}
+  #credit{display:none}
+  #credit2{display:block}
+  .util{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:21;justify-content:center;background:#1f2329;border-top:1px solid #000;border-inline-end:0;padding:6px 10px max(6px,env(safe-area-inset-bottom))}
+  #scroller{padding-bottom:calc(var(--utilH,60px) + 20px)}
+  #thumbs{bottom:var(--utilH,60px)}
+  #calc{top:auto;bottom:calc(var(--utilH,60px) + 10px)}
+}
+
+/* هاتف */
+@media (max-width:700px){
+  .lbl{display:none}
+  #fsBtn{display:none}
+  #bar{gap:4px;padding-top:max(4px,env(safe-area-inset-top))}
+  .row{gap:4px 6px}
+  .row + .row{padding-top:4px}
+  .grp{gap:3px;padding-inline-end:6px}
+  #bar button,#bar select{padding-inline:8px}
+  .tools .tool,.shapes .tool{min-width:38px;padding:5px 8px}
+  #scroller{padding-left:8px;padding-right:8px}
+  body.thumbs-open #scroller{right:0}
+  #thumbs{box-shadow:-8px 0 20px #000a}
+  #calc{width:min(300px,calc(100vw - 16px));left:8px}
+}
+#bar .sw{min-height:0;min-width:0}
+
 /* نسخة الويب: تحسينات الشاشات اللمسية */
 #bar{padding-top:max(6px,env(safe-area-inset-top))}
 @media (pointer:coarse){
@@ -105,3 +140,10 @@ body.thumbs-open #scroller{right:128px}
   body[data-palette=hl] .sw{width:34px;height:24px}
   .calc-grid button{padding:12px 0}
 }
+@media (pointer:coarse) and (max-width:700px){
+  #bar button,#bar select,#pageIn{min-height:38px}
+  .tools .tool,.shapes .tool{min-width:38px;padding:5px 8px}
+  .sw{width:28px;height:28px}
+  body[data-palette=hl] .sw{width:32px;height:22px}
+}
+#bar .sw{min-height:0;min-width:0}

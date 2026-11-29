@@ -26,6 +26,25 @@ const barEl = $('#bar');
 const syncBar = () => document.documentElement.style.setProperty('--barH', barEl.offsetHeight + 'px');
 new ResizeObserver(syncBar).observe(barEl); syncBar();
 
+// الهاتف: الأدوات والأشكال تنتقل إلى الصف الأول والخيارات وحدها في الصف الثاني
+const phoneMQ = matchMedia('(max-width:700px)');
+const barRows = barEl.querySelectorAll(':scope > .row');
+const toolsGrp = barEl.querySelector('.tools'), shapesGrp = barEl.querySelector('.shapes');
+function arrangeBar() {
+  const target = phoneMQ.matches ? barRows[0] : barRows[1];
+  target.prepend(shapesGrp); target.prepend(toolsGrp);
+}
+arrangeBar();
+phoneMQ.addEventListener('change', arrangeBar);
+
+// الشريط السفلي (التنقل بين الصفحات) يظهر على الأجهزة اللوحية والهواتف
+const utilEl = barEl.querySelector('.util');
+const syncUtil = () => {
+  const fixed = getComputedStyle(utilEl).position === 'fixed';
+  document.documentElement.style.setProperty('--utilH', fixed ? utilEl.offsetHeight + 'px' : '0px');
+};
+new ResizeObserver(syncUtil).observe(utilEl); window.addEventListener('resize', syncUtil); syncUtil();
+
 /* ---------- الأدوات والألوان ---------- */
 function setTool(t) {
   S.tool = t;
@@ -45,14 +64,29 @@ function setTool(t) {
 document.querySelectorAll('.tool').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
 
 // القوائم المنبثقة (الأشكال والإعدادات)
+let popOpenedAt = 0;
+function openPop(pop, btn) {
+  popOpenedAt = performance.now();
+  pop.hidden = false;
+  pop.style.position = 'fixed'; pop.style.marginTop = '0';
+  pop.style.right = 'auto'; pop.style.insetInlineStart = 'auto'; pop.style.insetInlineEnd = 'auto';
+  const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = pop.classList.contains('p-start') ? r.right - pw : r.left;
+  left = Math.max(8, Math.min(innerWidth - pw - 8, left));
+  let top = r.bottom + 8;
+  if (top + ph > innerHeight - 8) top = Math.max(8, r.top - ph - 8);
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+}
 function closePops(except) { document.querySelectorAll('.pop').forEach((p) => { if (p !== except) p.hidden = true; }); }
 [['#shapeMore', '#shapePop'], ['#setBtn', '#setPop']].forEach(([b, p]) => {
-  $(b).addEventListener('click', () => { const el = $(p), show = el.hidden; closePops(); el.hidden = !show; });
+  $(b).addEventListener('click', () => { const el = $(p), show = el.hidden; closePops(); if (show) openPop(el, $(b)); });
 });
 $('#shapePop').addEventListener('click', (e) => { if (e.target.closest('.tool')) closePops(); });
 $('#shapeBtn').addEventListener('click', () => closePops());
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.pop-wrap')) closePops(); }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(); });
+barEl.addEventListener('scroll', () => { if (performance.now() - popOpenedAt > 350) closePops(); }, true);   // التمرير يغلق القائمة (ما لم يكن تمريراً تلقائياً لحظة الفتح)
+window.addEventListener('resize', () => closePops());
 
 const swBox = $('#swatches');
 function renderPalette() {
@@ -83,7 +117,16 @@ $('#size').addEventListener('input', (e) => {
   if (S.palette === 'hl') S.hlSize = S.size; else S.penSize = S.size;
 });
 $('#fillChk').addEventListener('change', (e) => (S.fill = e.target.checked));
-$('#penOnly').addEventListener('change', (e) => (S.penOnly = e.target.checked));
+(function () {
+  let saved = null; try { saved = localStorage.getItem('penOnly'); } catch (e) {}
+  const def = !matchMedia('(max-width:700px) and (pointer:coarse)').matches;
+  S.penOnly = saved === null ? def : saved === '1';
+  $('#penOnly').checked = S.penOnly;
+})();
+$('#penOnly').addEventListener('change', (e) => {
+  S.penOnly = e.target.checked;
+  try { localStorage.setItem('penOnly', S.penOnly ? '1' : '0'); } catch (err) {}
+});
 $('#eraserMode').addEventListener('change', (e) => { S.eraserMode = e.target.value; setTool('eraser'); });
 $('#laserColor').addEventListener('change', (e) => { S.laserColor = e.target.value; setTool('laser'); });
 $('#laserHold').addEventListener('change', (e) => { S.laserHold = +e.target.value; setTool('laser'); });
@@ -243,6 +286,8 @@ async function loadPdf(data, name, keep) {
       io.observe(el);
     }
     buildThumbs();
+    fitMode = innerWidth < 1000;   // على الشاشات الصغيرة تُفتح الصفحة بعرض الشاشة
+    if (fitMode) fitWidth();
     updateLabels();
   } catch (err) {
     alert('تعذّر فتح الملف: ' + err.message);
@@ -429,12 +474,22 @@ function setScale(s) {
   scroller.scrollTop = ratio * scroller.scrollHeight;
   updateLabels();
 }
-$('#zoomIn').addEventListener('click', () => setScale(S.scale + 0.15));
-$('#zoomOut').addEventListener('click', () => setScale(S.scale - 0.15));
-$('#fitBtn').addEventListener('click', () => {
+// وضع «ملاءمة العرض»: يبقى عرض الصفحة مناسباً للشاشة عند تدوير الجهاز أو تغيير حجم النافذة، حتى تكبّر أنت يدوياً
+let fitMode = false, lastFitW = 0;
+function fitWidth() {
   if (!S.pages.length) return;
-  const maxW = Math.max(...S.pages.map((p) => p.w));
-  setScale((scroller.clientWidth - 50) / maxW);
+  const cs = getComputedStyle(scroller);
+  const avail = scroller.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  lastFitW = scroller.clientWidth;
+  setScale(avail / Math.max(...S.pages.map((p) => p.w)));
+}
+$('#zoomIn').addEventListener('click', () => { fitMode = false; setScale(S.scale + 0.15); });
+$('#zoomOut').addEventListener('click', () => { fitMode = false; setScale(S.scale - 0.15); });
+$('#fitBtn').addEventListener('click', () => { fitMode = true; fitWidth(); });
+let fitTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => { if (fitMode && scroller.clientWidth !== lastFitW) fitWidth(); }, 200);
 });
 $('#fsBtn').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
@@ -482,7 +537,7 @@ function buildThumbs() {
     const c = mk(''), o = mk('thi');
     const num = document.createElement('div'); num.className = 'thn'; num.textContent = p.n;
     d.append(c, o, num);
-    d.addEventListener('click', () => goToPage(p.n));
+    d.addEventListener('click', () => { goToPage(p.n); if (phoneMQ.matches) toggleThumbs(false); });
     thumbsEl.appendChild(d);
     p.th = { el: d, c, o }; p.thDone = false; p.thQueued = false;
     thumbIO.observe(d);
@@ -517,6 +572,7 @@ function toggleThumbs(show) {
     const p = S.pages.length ? currentPage() : null;
     if (p && p.th) p.th.el.scrollIntoView({ block: 'center' });
   }
+  if (fitMode) fitWidth();
   updateLabels();
 }
 $('#thumbBtn').addEventListener('click', () => toggleThumbs());
@@ -541,7 +597,7 @@ $('#prevPg').addEventListener('click', () => { const p = currentPage(); if (p) g
 $('#nextPg').addEventListener('click', () => { const p = currentPage(); if (p) goToPage(p.n + 1); });
 scroller.addEventListener('wheel', (e) => {
   if (!e.ctrlKey) return;
-  e.preventDefault(); setScale(S.scale + (e.deltaY < 0 ? 0.1 : -0.1));
+  e.preventDefault(); fitMode = false; setScale(S.scale + (e.deltaY < 0 ? 0.1 : -0.1));
 }, { passive: false });
 
 /* ---------- اللمس: تكبير/تصغير بإصبعين + تمرير بإصبع (مع زخم) ---------- */
@@ -565,6 +621,7 @@ function anchorAt(cx, cy) {
   return { p, fx: (cx - r.left) / r.width, fy: (cy - r.top) / r.height };
 }
 function applyScale(v, a, cx, cy) {
+  fitMode = false;
   S.scale = clampScale(v);
   S.pages.forEach((p) => { layout(p); io.unobserve(p.el); io.observe(p.el); });
   if (a) {
@@ -1012,7 +1069,7 @@ calcIn.addEventListener('keydown', (e) => {
     if (!d) return;
     const x = Math.max(0, Math.min(innerWidth - 60, e.clientX - d.dx));
     const y = Math.max(0, Math.min(innerHeight - 40, e.clientY - d.dy));
-    calcEl.style.left = x + 'px'; calcEl.style.top = y + 'px';
+    calcEl.style.left = x + 'px'; calcEl.style.top = y + 'px'; calcEl.style.bottom = 'auto';
   });
   const stop = () => { d = null; };
   head.addEventListener('pointerup', stop); head.addEventListener('pointercancel', stop);

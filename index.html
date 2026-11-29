@@ -19,15 +19,15 @@
   <!-- الصف الأول: الملف ← التحرير ← العرض ← الإعدادات -->
   <div class="row">
     <div class="grp">
-      <button id="openBtn" title="فتح ملف PDF">📂 فتح</button>
+      <button id="openBtn" title="فتح ملف PDF">📂 <span class="lbl">فتح</span></button>
       <input type="file" id="fileInput" accept="application/pdf" hidden>
-      <button id="saveBtn" title="حفظ نسخة PDF تتضمن الشرح">💾 حفظ PDF</button>
+      <button id="saveBtn" title="حفظ نسخة PDF تتضمن الشرح">💾 <span class="lbl">حفظ PDF</span></button>
     </div>
 
     <div class="grp">
       <button id="undoBtn" title="تراجع (Ctrl+Z)">↶</button>
       <button id="redoBtn" title="إعادة (Ctrl+Y)">↷</button>
-      <button id="clearBtn" title="مسح كل الكتابة في الصفحة الحالية">🗑️ مسح</button>
+      <button id="clearBtn" title="مسح كل الكتابة في الصفحة الحالية">🗑️ <span class="lbl">مسح</span></button>
     </div>
 
     <div class="grp">
@@ -39,7 +39,7 @@
     </div>
 
     <div class="grp pop-wrap">
-      <button id="setBtn" title="إعدادات الإدخال والخطوط">⚙️ إعدادات</button>
+      <button id="setBtn" title="إعدادات الإدخال والخطوط">⚙️ <span class="lbl">إعدادات</span></button>
       <div class="pop p-end" id="setPop" hidden>
         <label class="chk" title="الكتابة بالقلم فقط؛ اللمس بالإصبع أو الكف يمرّر الصفحة ولا يكتب"><input type="checkbox" id="penOnly" checked> القلم فقط</label>
         <div class="hint">عند تفعيله: الإصبع يمرّر ويكبّر والقلم يكتب. أزل العلامة إن أردت الكتابة بإصبعك.</div>
@@ -49,6 +49,7 @@
             <option value="auto">عادي</option>
           </select>
         </label>
+        <div id="credit2">إعداد الأستاذ: ماجد شلالده — للتواصل واتس اب: 0599870176</div>
       </div>
     </div>
 
@@ -62,7 +63,7 @@
       <button class="tool active" data-tool="pen" title="قلم (P)">✏️</button>
       <button class="tool" data-tool="hl" title="ماركر (H)">🖍️</button>
       <button class="tool" data-tool="eraser" title="ممحاة (E)">🧽</button>
-      <button class="tool laser" data-tool="laser" title="قلم ليزر – يرسم خطاً مضيئاً يختفي بعد قليل ولا يُحفظ (L)">🔴 ليزر</button>
+      <button class="tool laser" data-tool="laser" title="قلم ليزر – يرسم خطاً مضيئاً يختفي بعد قليل ولا يُحفظ (L)">🔴 <span class="lbl">ليزر</span></button>
     </div>
 
     <div class="grp shapes pop-wrap">
@@ -117,8 +118,8 @@
         <span id="pageTot">/ –</span>
         <button id="nextPg" title="الصفحة التالية">▶</button>
       </div>
-      <button id="thumbBtn" title="الصور المصغّرة للصفحات: اضغط على أي صفحة للانتقال إليها (F)">🗂️ الصفحات</button>
-      <button id="calcBtn" title="الحاسبة العلمية (C)">🧮 حاسبة</button>
+      <button id="thumbBtn" title="الصور المصغّرة للصفحات: اضغط على أي صفحة للانتقال إليها (F)">🗂️ <span class="lbl">الصفحات</span></button>
+      <button id="calcBtn" title="الحاسبة العلمية (C)">🧮 <span class="lbl">حاسبة</span></button>
     </div>
   </div>
 </header>
