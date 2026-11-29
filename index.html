@@ -156,5 +156,27 @@
 <script src="lib/pdf-lib.min.js"></script>
 <script type="module" src="viewer.js"></script>
 <script src="pwa.js"></script>
+<script id="qalamBoot">
+// إن لم يبدأ التطبيق خلال ثوانٍ نفحص الملفات الأساسية ونعرض الناقص منها بالاسم
+setTimeout(async function () {
+  if (window.__qalamReady) return;
+  var need = ['viewer.js', 'viewer.css', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js'];
+  var bad = [];
+  for (var i = 0; i < need.length; i++) {
+    try {
+      var r = await fetch(need[i], { cache: 'no-store' });
+      var ct = r.headers.get('content-type') || '';
+      if (!r.ok) bad.push(need[i] + ' (غير موجود)');
+      else if (/\.js$/.test(need[i]) && !/javascript/i.test(ct)) bad.push(need[i] + ' (نوع غير صحيح: ' + ct + ')');
+    } catch (e) { bad.push(need[i] + ' (تعذّر التحميل)'); }
+  }
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;z-index:99;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(600px,92vw);background:#3a1f22;color:#ffd7d7;border:1px solid #ff6b6b;border-radius:12px;padding:16px 20px;font:15px/1.8 system-ui,sans-serif;direction:rtl;text-align:right';
+  d.innerHTML = '<b>تعذّر تشغيل التطبيق</b><br>' + (bad.length
+    ? 'الملفات التالية ناقصة أو غير صحيحة على الاستضافة:<br><code style="direction:ltr;display:block;text-align:left">' + bad.join('<br>') + '</code>أعد رفعها ثم حدّث الصفحة بـ Ctrl+Shift+R.'
+    : 'كل الملفات موجودة لكن التشغيل فشل. حدّث الصفحة بـ Ctrl+Shift+R، وإن استمر الخطأ افتح F12 ← Console وأرسل لي أول سطر أحمر.');
+  document.body.appendChild(d);
+}, 4000);
+</script>
 </body>
 </html>

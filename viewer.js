@@ -1,7 +1,7 @@
-import * as pdfjsLib from './lib/pdf.min.mjs';
+import * as pdfjsLib from './lib/pdf.min.js';
 (() => {
 'use strict';
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
 
 const $ = (s) => document.querySelector(s);
 const DPR = Math.max(1, window.devicePixelRatio || 1);
@@ -1019,4 +1019,5 @@ calcIn.addEventListener('keydown', (e) => {
 })();
 
 updateLabels();
+window.__qalamReady = true;
 })();
